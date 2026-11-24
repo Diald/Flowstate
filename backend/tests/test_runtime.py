@@ -16,7 +16,8 @@ def test_validator_rejects_cycles_and_unavailable_nodes():
     assert any("Cycles" in e for e in validate_graph(definition))
     definition = graph()
     definition["nodes"][1]["type"] = "python"
-    assert any("unavailable" in e for e in validate_graph(definition))
+    definition["nodes"][1]["data"]["config"]["operation"] = "exec"
+    assert any("unsupported operation" in e for e in validate_graph(definition))
 
 
 def test_workflow_crud_and_run(monkeypatch, tmp_path):
@@ -172,3 +173,120 @@ def test_output_node_passes_through_connected_llm_value(monkeypatch, tmp_path):
         workflow = client.post("/api/workflows", json={"name": "Pass through", "description": "", "definition": definition}).json()
         run = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {"name": "Ada"}}).json()
     assert run["output"]["value"] == "Mock response: Hello Ada"
+
+
+def test_test_mode_rejects_multiple_live_llm_nodes():
+    definition = graph()
+    for node_id in ("live1", "live2"):
+        definition["nodes"].append({"id": node_id, "type": "llm", "position": {"x": 0, "y": 0}, "data": {"kind": "llm", "label": "Gemini", "config": {"provider": "gemini", "model": "gemini-3.8-flash", "prompt": "hi"}}})
+    assert any("at most one live LLM" in error for error in validate_graph(definition))
+
+
+def test_test_mode_rejects_other_gemini_models():
+    definition = graph()
+    definition["nodes"][1]["type"] = "llm"
+    definition["nodes"][1]["data"]["kind"] = "llm"
+    definition["nodes"][1]["data"]["config"] = {"provider": "gemini", "model": "gemini-pro", "prompt": "hi"}
+    assert any("restricted" in error for error in validate_graph(definition))
+
+
+def test_daily_gemini_call_cap_is_enforced_before_provider_request(monkeypatch, tmp_path):
+    from app.main import reserve_gemini_call
+    import uuid
+
+    monkeypatch.setattr("app.main.DB_PATH", tmp_path / "quota.db")
+    definition = graph()
+    definition["nodes"][1]["type"] = "llm"
+    definition["nodes"][1]["data"]["kind"] = "llm"
+    definition["nodes"][1]["data"]["config"] = {"provider": "gemini", "model": "gemini-3.8-flash", "prompt": "hi"}
+    with TestClient(app) as client:
+        workflow = client.post("/api/workflows", json={"name": "Quota", "description": "", "definition": definition}).json()
+        for _ in range(10):
+            reserve_gemini_call(str(uuid.uuid4()), "gemini-3.8-flash")
+        response = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {}})
+    assert response.status_code == 429
+    assert "at most 10" in response.json()["detail"]
+
+
+def test_input_node_schema_builds_typed_run_input(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.main.DB_PATH", tmp_path / "input-schema.db")
+    definition = graph()
+    definition["nodes"][0]["data"]["config"]["fields"] = [
+        {"name": "name", "label": "Name", "type": "string", "required": True},
+        {"name": "count", "label": "Count", "type": "number", "required": False, "default": 3},
+    ]
+    with TestClient(app) as client:
+        workflow = client.post("/api/workflows", json={"name": "Typed input", "description": "", "definition": definition}).json()
+        run = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {"name": "Ada"}}).json()
+        missing = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {}})
+        wrong_type = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {"name": 12}})
+    assert run["input"] == {"name": "Ada", "count": 3}
+    assert run["output"]["value"] == "Mock response: Hello Ada"
+    assert missing.status_code == 422
+    assert "required" in str(missing.json())
+    assert wrong_type.status_code == 422
+    assert "string" in str(wrong_type.json())
+
+
+def test_predefined_python_operations_run_without_user_code(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.main.DB_PATH", tmp_path / "python-ops.db")
+    definition = {
+        "schema_version": "1.0",
+        "nodes": [
+            {"id": "input", "type": "input", "position": {"x": 0, "y": 0}, "data": {"label": "Input", "kind": "input", "config": {"fields": [{"name": "text", "type": "string", "required": True}]}}},
+            {"id": "transform", "type": "python", "position": {"x": 150, "y": 0}, "data": {"label": "Transform", "kind": "python", "config": {"operation": "uppercase", "input_path": "text"}}},
+            {"id": "output", "type": "output", "position": {"x": 300, "y": 0}, "data": {"label": "Output", "kind": "output", "config": {}}},
+        ],
+        "edges": [
+            {"id": "a", "source": "input", "sourceHandle": "value", "target": "transform", "targetHandle": "input"},
+            {"id": "b", "source": "transform", "sourceHandle": "value", "target": "output", "targetHandle": "input"},
+        ],
+    }
+    with TestClient(app) as client:
+        workflow = client.post("/api/workflows", json={"name": "Safe transform", "description": "", "definition": definition}).json()
+        run = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {"text": "carnivorous animals"}}).json()
+    assert run["status"] == "succeeded"
+    assert run["output"]["value"] == "CARNIVOROUS ANIMALS"
+    transform = next(node for node in run["nodes"] if node["node_id"] == "transform")
+    assert "No user code was executed" in transform["logs"][0]
+
+
+def test_gemini_text_can_be_split_and_passed_to_loop_without_another_model_call(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.main.DB_PATH", tmp_path / "split-loop.db")
+    definition = {
+        "schema_version": "1.0",
+        "nodes": [
+            {"id": "input", "type": "input", "position": {"x": 0, "y": 0}, "data": {"label": "Input", "kind": "input", "config": {"fields": []}}},
+            {"id": "mock", "type": "mock_llm", "position": {"x": 100, "y": 0}, "data": {"label": "Mock text", "kind": "mock_llm", "config": {"prompt": "alpha\nbeta"}}},
+            {"id": "split", "type": "python", "position": {"x": 200, "y": 0}, "data": {"label": "Split", "kind": "python", "config": {"operation": "split", "separator": "\\n"}}},
+            {"id": "loop", "type": "loop", "position": {"x": 300, "y": 0}, "data": {"label": "Loop", "kind": "loop", "config": {"collection": "", "max_iterations": 5, "item_template": "{{item}}"}}},
+            {"id": "output", "type": "output", "position": {"x": 400, "y": 0}, "data": {"label": "Output", "kind": "output", "config": {}}},
+        ],
+        "edges": [
+            {"id": "a", "source": "input", "sourceHandle": "value", "target": "mock", "targetHandle": "input"},
+            {"id": "b", "source": "mock", "sourceHandle": "text", "target": "split", "targetHandle": "input"},
+            {"id": "c", "source": "split", "sourceHandle": "value", "target": "loop", "targetHandle": "input"},
+            {"id": "d", "source": "loop", "sourceHandle": "value", "target": "output", "targetHandle": "input"},
+        ],
+    }
+    with TestClient(app) as client:
+        workflow = client.post("/api/workflows", json={"name": "Split to loop", "description": "", "definition": definition}).json()
+        run = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {}}).json()
+    assert run["status"] == "succeeded"
+    assert run["output"]["value"] == ["Mock response: alpha", "beta"]
+
+
+def test_missing_llm_prompt_reference_fails_before_spending_gemini_quota(monkeypatch, tmp_path):
+    monkeypatch.setattr("app.main.DB_PATH", tmp_path / "missing-prompt.db")
+    definition = graph()
+    llm = definition["nodes"][1]
+    llm["type"] = "llm"
+    llm["data"]["kind"] = "llm"
+    llm["data"]["config"] = {"provider": "gemini", "model": "gemini-3.8-flash", "prompt": "Summarize: {{nodes.wrong_id.value.text}}"}
+    with TestClient(app) as client:
+        workflow = client.post("/api/workflows", json={"name": "Missing prompt input", "description": "", "definition": definition}).json()
+        run = client.post(f"/api/workflows/{workflow['id']}/runs", json={"input": {"name": "Ada"}}).json()
+    assert run["status"] == "failed"
+    assert "Check the connected node ID and field name" in run["error"]["message"]
+    from app.main import gemini_calls_today
+    assert gemini_calls_today() == 0
