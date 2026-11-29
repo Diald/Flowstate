@@ -2,6 +2,8 @@
 
 A local developer tool for authoring a workflow graph, running it, and inspecting node results. Providers run on the backend; the browser only stores workflow configuration, never provider credentials.
 
+The static product site is in [`docs/`](docs/). To publish it after review, configure GitHub Pages in repository Settings to deploy from the `main` branch and `/docs` folder. Pages has not been enabled or published for this repository.
+
 ## Quick start
 
 Requirements: Python 3.11+ and a maintained Node.js LTS release (22.12+, 24, or 26). `frontend/.nvmrc` recommends Node.js 26; the package engine declaration accepts those supported lines. The CI matrix checks Python 3.11–3.15 and Node.js 22, 24, and 26.

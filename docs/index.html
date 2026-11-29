@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0d12">
+  <meta name="description"
+    content="Flowstate is a no-code AI workflow and agent builder in early beta. Connect supported steps, run them, and inspect every result.">
+  <title>Flowstate — No-code AI workflow and agent builder in beta</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a class="brand" href="#top" aria-label="Flowstate home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>flowstate</span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      <a href="#capabilities">What you can build</a>
+      <a href="#roadmap">The vision</a>
+      <a href="#status">Status</a>
+    </nav>
+    <a class="button button-small button-outline"
+      href="https://github.com/Diald/Flowstate/blob/main/README.md#quick-start">Read the setup guide <span
+        aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> No-code AI workflows · early beta</p>
+        <h1 id="hero-title">Build No-code AI Agents<br><span>See every step.</span></h1>
+        <p class="hero-lede">Create visual workflows and bounded AI agents by connecting supported building blocks—no
+          code required. Run them, then inspect what each step received and returned.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="https://github.com/Diald/Flowstate#readme">Explore Flowstate on GitHub
+            <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-note"><span class="status-dot" aria-hidden="true"></span> Early local / private beta <span
+            class="note-divider" aria-hidden="true">·</span> Start with a keyless mock run</div>
+      </div>
+
+      <figure class="hero-workflow" aria-labelledby="workflow-caption">
+        <div class="demo-canvas hero-demo-canvas" role="region" aria-label="Interactive example workflow">
+          <button class="demo-reset-icon" type="button" aria-label="Reset example workflow"
+            title="Reset workflow">↺</button>
+          <div class="demo-canvas-viewport" tabindex="0" aria-label="Scrollable interactive workflow canvas">
+            <div class="demo-board hero-demo-board"
+              data-connections="input>model,model>condition,condition>transform,condition>fallback">
+              <svg class="demo-wires" role="group" aria-label="Workflow connections"></svg>
+              <div class="demo-node demo-source" data-node-id="input" role="group" aria-label="Input node"
+                style="left:2%;top:40%">
+                <button type="button" class="demo-port demo-port-out" data-port="out" aria-label="Output from Input"
+                  aria-pressed="false"></button>
+                <span class="demo-node-icon source-icon" aria-hidden="true">↳</span>
+                <div class="demo-node-copy"><strong>Input</strong><span>Prompt input</span></div>
+              </div>
+              <div class="demo-node demo-agent" data-node-id="model" role="group" aria-label="Mock LLM node"
+                style="left:29%;top:25%">
+                <button type="button" class="demo-port demo-port-in" data-port="in"
+                  aria-label="Input to Mock LLM"></button>
+                <span class="demo-node-icon agent-icon" aria-hidden="true">✳</span>
+                <div class="demo-node-copy"><strong>Feed LLM</strong><span>Summarize text</span></div>
+                <button type="button" class="demo-port demo-port-out" data-port="out" aria-label="Output from Mock LLM"
+                  aria-pressed="false"></button>
+              </div>
+              <div class="demo-node demo-condition" data-node-id="condition" role="group" aria-label="Condition node"
+                style="left:53%;top:40%">
+                <button type="button" class="demo-port demo-port-in" data-port="in"
+                  aria-label="Input to Condition"></button>
+                <span class="demo-node-icon condition-icon" aria-hidden="true">⑂</span>
+                <div class="demo-node-copy"><strong>Condition</strong><span>Choose a route</span></div>
+                <button type="button" class="demo-port demo-port-out" data-port="out" aria-label="Output from Condition"
+                  aria-pressed="false"></button>
+              </div>
+              <div class="demo-node demo-transform" data-node-id="transform" role="group"
+                aria-label="Text transform node" style="left:76%;top:12%">
+                <button type="button" class="demo-port demo-port-in" data-port="in"
+                  aria-label="Input to Text transform"></button>
+                <span class="demo-node-icon transform-icon" aria-hidden="true">{ }</span>
+                <div class="demo-node-copy"><strong>Debug</strong><span>TRUE · clean up</span></div>
+                <button type="button" class="demo-port demo-port-out" data-port="out"
+                  aria-label="Output from Text transform" aria-pressed="false"></button>
+              </div>
+              <div class="demo-node demo-output" data-node-id="fallback" role="group" aria-label="Fallback output node"
+                style="left:76%;top:68%">
+                <button type="button" class="demo-port demo-port-in" data-port="in"
+                  aria-label="Input to Fallback output"></button>
+                <span class="demo-node-icon output-icon" aria-hidden="true">↳</span>
+                <div class="demo-node-copy"><strong>Send email</strong><span>FALSE · error</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="sr-only demo-status" role="status" aria-live="polite">The example workflow starts with four
+            connections.</p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="section wrap" id="how-it-works" aria-labelledby="how-title">
+      <div class="section-heading">
+        <p class="eyebrow">FROM GRAPH TO RUN</p>
+        <h2 id="how-title">A clear path from idea to result.</h2>
+        <p>Flowstate makes each part of a workflow visible, from its inputs to the final output.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-number">01</span>
+          <h3>Connect your steps</h3>
+          <p>Add typed nodes to the canvas and connect their handles. The backend validates the graph before it runs.
+          </p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">02</span>
+          <h3>Run the workflow</h3>
+          <p>Start with the deterministic Mock LLM, or configure a live Gemini step on the backend.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">03</span>
+          <h3>Inspect every node</h3>
+          <p>Follow run status and review saved node inputs, outputs, logs, timing, and errors.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-capabilities" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="wrap">
+        <div class="section-heading section-heading-row">
+          <div>
+            <p class="eyebrow">AVAILABLE TODAY</p>
+            <h2 id="capabilities-title">Useful building blocks.<br>Bounded by design.</h2>
+          </div>
+          <p>Combine supported node types in an acyclic graph. Each run follows explicit execution rules and server-side
+            limits.</p>
+        </div>
+        <div class="capability-grid">
+          <article class="capability-card">
+            <span class="capability-icon icon-purple" aria-hidden="true">⌘</span>
+            <h3>Visual editing</h3>
+            <p>Create, configure, connect, save, and reopen workflow graphs with immutable versions.</p>
+          </article>
+          <article class="capability-card">
+            <span class="capability-icon icon-blue" aria-hidden="true">✳</span>
+            <h3>Mock or live models</h3>
+            <p>Test with a deterministic, keyless Mock LLM, or use Gemini with a backend-configured key.</p>
+          </article>
+          <article class="capability-card">
+            <span class="capability-icon icon-rose" aria-hidden="true">⌁</span>
+            <h3>Bounded Agent</h3>
+            <p>Use a limited number of Gemini turns with per-node tool allowlists for supported operations.</p>
+          </article>
+          <article class="capability-card">
+            <span class="capability-icon icon-amber" aria-hidden="true">⑂</span>
+            <h3>Branch and map</h3>
+            <p>Route with Conditions and map lists through a bounded Loop with at most 20 iterations.</p>
+          </article>
+          <article class="capability-card">
+            <span class="capability-icon icon-green" aria-hidden="true">{ }</span>
+            <h3>Predefined Python ops</h3>
+            <p>Transform text and JSON with built-in operations. User-supplied Python code is not executed.</p>
+          </article>
+          <article class="capability-card">
+            <span class="capability-icon icon-rose" aria-hidden="true">↗</span>
+            <h3>Optional HTTP steps</h3>
+            <p>Call public HTTP services with bounded timeouts and responses when you configure a request.</p>
+          </article>
+          <article class="capability-card">
+            <span class="capability-icon icon-purple" aria-hidden="true">◷</span>
+            <h3>Run history</h3>
+            <p>Reopen prior runs, inspect node-level details, and view live status while a workflow executes.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section roadmap-section" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="wrap roadmap-inner">
+        <div class="roadmap-copy">
+          <p class="eyebrow">THE PRODUCT VISION</p>
+          <h2 id="roadmap-title">From connected steps<br>to useful agents.</h2>
+          <p>We want Flowstate to help people build agents that take helpful tasks off their plate. Imagine an agent
+            gathering updates from websites you choose and have permission to access, shaping them into an AI-generated
+            newsletter, then sending it to your inbox each morning.</p>
+          <p class="roadmap-note"><strong>Future direction, not available in this beta:</strong> scheduled runs, website
+            research workflows, and a “Send to email” output node are ideas for later releases.</p>
+          <a class="text-link demo-jump" href="#newsletter-demo">Try the interactive UI concept <span
+              aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="demo-section" id="newsletter-demo" aria-labelledby="demo-title">
+      <h2 class="sr-only" id="demo-title">Interactive newsletter workflow concept</h2>
+      <div class="demo-canvas" role="region" aria-label="Interactive newsletter workflow concept">
+        <button class="demo-reset-icon" type="button" aria-label="Reset node positions and connections"
+          title="Reset canvas">↺</button>
+        <div class="demo-canvas-viewport" tabindex="0" aria-label="Scrollable workflow canvas">
+          <div class="demo-board" data-connections="sources>newsletter,newsletter>email">
+            <svg class="demo-wires" role="group" aria-label="Workflow connections"></svg>
+            <div class="demo-node demo-source" data-node-id="sources" role="group" aria-label="Websites trigger node"
+              style="left:6%;top:42%">
+              <button type="button" class="demo-port demo-port-out" data-port="out" aria-label="Output from Websites"
+                aria-pressed="false"></button>
+              <span class="demo-node-icon source-icon" aria-hidden="true">⌂</span>
+              <div class="demo-node-copy"><strong>Websites</strong><span>Fetch website content</span></div>
+            </div>
+            <div class="demo-node demo-agent" data-node-id="newsletter" role="group"
+              aria-label="AI newsletter agent node, future concept" style="left:38%;top:42%">
+              <button type="button" class="demo-port demo-port-in" data-port="in"
+                aria-label="Input to AI newsletter"></button>
+              <span class="demo-node-icon agent-icon" aria-hidden="true">✳</span>
+              <div class="demo-node-copy"><strong>LLM Feed</strong><span>feed the input to llm with instructions</span>
+              </div>
+              <button type="button" class="demo-port demo-port-out" data-port="out"
+                aria-label="Output from AI newsletter" aria-pressed="false"></button>
+            </div>
+            <div class="demo-node demo-email" data-node-id="email" role="group"
+              aria-label="Send to email output node, future concept" style="left:70%;top:42%">
+              <button type="button" class="demo-port demo-port-in" data-port="in"
+                aria-label="Input to Send to email"></button>
+              <span class="demo-node-icon email-icon" aria-hidden="true">✉</span>
+              <div class="demo-node-copy"><strong>Send to email</strong><span>Output</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only demo-status" role="status" aria-live="polite">The newsletter concept starts with the
+          three nodes connected.</p>
+        <p class="sr-only">Drag nodes to move them. Drag from an output handle to an input handle, or select the two
+          handles. Click a connection to remove it.</p>
+      </div>
+    </section>
+
+    <section class="section wrap transparency" aria-labelledby="transparency-title">
+      <div class="transparency-copy">
+        <p class="eyebrow">BUILT FOR TRANSPARENCY</p>
+        <h2 id="transparency-title">Know what happened<br>inside the run.</h2>
+        <p>See each node’s resolved inputs, outputs, duration, logs, and safe error details. Revisit run history and the
+          immutable workflow version behind an execution.</p>
+        <ul class="detail-list">
+          <li><span aria-hidden="true">✓</span> Node-by-node execution timeline</li>
+          <li><span aria-hidden="true">✓</span> Saved workflow and run history</li>
+          <li><span aria-hidden="true">✓</span> Live updates while a run is active</li>
+        </ul>
+      </div>
+      <div class="run-card" aria-label="Example node execution details">
+        <div class="run-card-header"><span><i aria-hidden="true"></i> Summarize</span><span
+            class="run-success">SUCCEEDED</span></div>
+        <div class="run-card-body">
+          <div class="run-label">INPUT</div>
+          <pre><code>{ "text": "A quiet morning" }</code></pre>
+          <div class="run-label">OUTPUT</div>
+          <pre><code>{ "text": "Mock response: Summarize…" }</code></pre>
+          <div class="run-meta"><span>Duration</span><strong>Recorded per node</strong></div>
+        </div>
+        <div class="run-card-footer"><span>Run history</span><span>Workflow version 3</span></div>
+      </div>
+    </section>
+
+    <section class="beta-section" id="status" aria-labelledby="status-title">
+      <div class="wrap beta-inner">
+        <div class="beta-mark" aria-hidden="true">i</div>
+        <div class="beta-copy">
+          <p class="eyebrow">CURRENT STATUS</p>
+          <h2 id="status-title">An early local-first project.</h2>
+          <p>Flowstate is an experimental local/private-beta tool, not a hosted SaaS. Its FastAPI backend and SQLite
+            database with an in-process worker are intended for one host and process.</p>
+          <ul class="beta-facts">
+            <li>The Mock LLM needs no key and makes no external model call.</li>
+            <li>Live Gemini requires an operator-configured backend key and can incur provider charges. Bring-your-own
+              keys are not supported in the current app.</li>
+            <li>Configured HTTP, Gemini, and Agent operations contact external services; review the data you send.</li>
+            <li>Workflow data is persisted locally in SQLite. The app does not provide horizontal scaling or high
+              availability.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-section wrap" aria-labelledby="start-title">
+      <p class="eyebrow">START WITH A MOCK RUN</p>
+      <h2 id="start-title">Explore the project.<br><span>Build a workflow locally.</span></h2>
+      <p>Read the repository quick start to run the frontend and backend on your own machine. No hosted demo or signup
+        is available.</p>
+      <a class="button button-primary" href="https://github.com/Diald/Flowstate/blob/main/README.md#quick-start">Open
+        the local setup instructions <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <a class="brand footer-brand" href="#top" aria-label="Flowstate, back to top">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>flowstate</span>
+    </a>
+    <p>Visual workflow studio <span aria-hidden="true">·</span> Early local / private beta</p>
+    <a class="footer-link" href="https://github.com/Diald/Flowstate">Source repository <span
+        aria-hidden="true">↗</span></a>
+  </footer>
+  <script src="./demo.js" defer></script>
+</body>
+
+</html>
