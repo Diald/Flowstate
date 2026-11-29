@@ -1,2 +1,65 @@
-# PostgreSQL is reserved for a later persistence milestone. The current v1 uses SQLite.
-services: {}
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      WORKFLOW_DB: /data/workflow.db
+      WORKFLOW_HOST: 0.0.0.0
+      WORKFLOW_PORT: "8000"
+      WORKFLOW_RELOAD: "false"
+      WORKFLOW_SHUTDOWN_GRACE_SECONDS: "122"
+      WORKFLOW_INVITE_TOKENS: ${WORKFLOW_INVITE_TOKENS:?Set WORKFLOW_INVITE_TOKENS in .env before starting}
+      WORKFLOW_ALLOWED_ORIGINS: ${WORKFLOW_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_COST_INPUT_USD_PER_MILLION_TOKENS: ${GEMINI_COST_INPUT_USD_PER_MILLION_TOKENS:-}
+      GEMINI_COST_OUTPUT_USD_PER_MILLION_TOKENS: ${GEMINI_COST_OUTPUT_USD_PER_MILLION_TOKENS:-}
+      GEMINI_DAILY_BUDGET_USD: ${GEMINI_DAILY_BUDGET_USD:-}
+      HTTP_ALLOWED_HOSTS: ${HTTP_ALLOWED_HOSTS:-}
+      HTTP_SECRET_VALUES: ${HTTP_SECRET_VALUES:-}
+    volumes:
+      - workflow-data:/data
+      - ${WORKFLOW_BACKUP_DIR:?Set WORKFLOW_BACKUP_DIR in .env to a private backup directory}:/backups
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 130s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:${WEB_PORT:-8080}:8080
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+      - /var/cache/nginx:rw,noexec,nosuid,size=16m
+      - /var/run:rw,noexec,nosuid,size=1m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  workflow-data:
